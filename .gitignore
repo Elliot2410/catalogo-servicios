@@ -1,0 +1,15 @@
+#Python
+__pycache__/
+.venv/
+#Variables de entorno
+.env
+.env.*
+!.env.example
+#Node
+node_modules/
+#Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+#Notas locales
+CLAUDE.md
