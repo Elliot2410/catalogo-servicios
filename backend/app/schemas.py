@@ -1,7 +1,7 @@
 from enum import StrEnum
 from pydantic import BaseModel, Field
 from datetime import datetime
-
+from pydantic import field_validator
 
 class Criticality(StrEnum):
     LOW = "low"
@@ -31,7 +31,13 @@ class ApplicationUpdate(BaseModel):
     criticality: Criticality | None = None
     description: str | None = Field(default = None, max_length=500)
     lifecycle: Lifecycle | None = None
-    
+    @field_validator("name", "type", "criticality", "lifecycle")
+    @classmethod
+    def reject_null(cls, value):
+        if value is None:
+            raise ValueError("Este campo no puede ser null")
+        return value
+
 class ApplicationOut(ApplicationCreate):
     id: int
     created_at: datetime

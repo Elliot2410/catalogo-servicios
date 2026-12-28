@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException, status
-from ..schemas import ApplicationCreate, ApplicationOut
+from ..schemas import ApplicationCreate, ApplicationOut, ApplicationUpdate
 
 router = APIRouter(prefix="/applications", tags=["Applications"])
 
@@ -35,5 +35,17 @@ def list_applications():
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_application(id: int):
     if id not in applications:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No se encontro la aplicación {id} que solicitaste",)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No se encontró la aplicación {id} que solicitaste",)
     del applications[id]
+
+@router.patch("/{id}", response_model=ApplicationOut)
+def update_application(id: int, changes: ApplicationUpdate):
+    application = applications.get(id)
+    if application is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No se encontró la aplicación que solicitaste")
+    for existing in applications.values():
+        if existing.id != id and existing.name == changes.name:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Ya existe una aplicación con ese nombre")
+    updated = application.model_copy(update=changes.model_dump(exclude_unset=True))
+    applications[id] = updated
+    return updated
