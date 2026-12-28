@@ -24,6 +24,16 @@ def create_application(application: ApplicationCreate):
 def get_application(id: int):
     application = applications.get(id)
     if application is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No se encontro la aplicación {id} que solicitaste",)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No se encontró la aplicación {id} que solicitaste",)
     return application
 
+@router.get("", response_model=list[ApplicationOut])
+def list_applications():
+    return list(applications.values())
+
+
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_application(id: int):
+    if id not in applications:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No se encontro la aplicación {id} que solicitaste",)
+    del applications[id]
