@@ -1,0 +1,29 @@
+from datetime import UTC, datetime
+from fastapi import APIRouter, HTTPException, status
+from ..schemas import ApplicationCreate, ApplicationOut
+
+router = APIRouter(prefix="/applications", tags=["Applications"])
+
+applications: dict[int, ApplicationOut] = {}
+next_id = 1
+
+@router.post("", status_code=status.HTTP_201_CREATED, response_model=ApplicationOut)
+def create_application(application: ApplicationCreate):
+    global next_id
+    #¿El nombre ya existe?
+    for existing in applications.values():
+        if existing.name == application.name:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Ya existe una aplicación llamada {application.name}",) 
+
+    new_application = ApplicationOut(id = next_id, created_at=datetime.now(UTC), **application.model_dump(),)
+    applications[next_id] = new_application
+    next_id += 1
+    return new_application
+
+@router.get("/{id}", response_model=ApplicationOut)
+def get_application(id: int):
+    application = applications.get(id)
+    if application is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No se encontro la aplicación {id} que solicitaste",)
+    return application
+
