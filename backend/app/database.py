@@ -7,13 +7,13 @@ url = URL.create(
     drivername="postgresql+psycopg",
     username=settings.postgres_user,
     password=settings.postgres_password,
-    host = settings.postgres_host,
-    port = settings.postgres_port,
-    database=settings.postgres_db                              
+    host=settings.postgres_host,
+    port=settings.postgres_port,
+    database=settings.postgres_db,
 )
 
 engine = create_engine(url)
-SessionLocal = sessionmaker(autoflush=False, bind=engine)                  
+SessionLocal = sessionmaker(autoflush=False, bind=engine)
 
 
 class Base(DeclarativeBase):
