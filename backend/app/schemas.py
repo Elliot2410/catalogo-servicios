@@ -1,7 +1,8 @@
-from enum import StrEnum
-from pydantic import BaseModel, Field
 from datetime import datetime
-from pydantic import field_validator
+from enum import StrEnum
+
+from pydantic import BaseModel, Field, field_validator, ConfigDict
+
 
 class Criticality(StrEnum):
     LOW = "low"
@@ -31,6 +32,7 @@ class ApplicationUpdate(BaseModel):
     criticality: Criticality | None = None
     description: str | None = Field(default = None, max_length=500)
     lifecycle: Lifecycle | None = None
+
     @field_validator("name", "type", "criticality", "lifecycle")
     @classmethod
     def reject_null(cls, value):
@@ -39,5 +41,6 @@ class ApplicationUpdate(BaseModel):
         return value
 
 class ApplicationOut(ApplicationCreate):
+    model_config = ConfigDict(from_attributes=True)
     id: int
     created_at: datetime
