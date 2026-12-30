@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 
 class Criticality(StrEnum):
@@ -41,5 +41,6 @@ class ApplicationUpdate(BaseModel):
         return value
 
 class ApplicationOut(ApplicationCreate):
+    model_config = ConfigDict(from_attributes=True)
     id: int
     created_at: datetime
