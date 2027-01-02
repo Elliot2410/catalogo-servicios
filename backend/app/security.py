@@ -21,5 +21,10 @@ def create_access_token(user_id: int) -> str:
     payload = {"sub": str(user_id), "exp": expires_at}
     return jwt.encode(payload, settings.secret_key, algorithm=ALGORITHM)
 
+def decode_access_token(token: str) -> int:
+    payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
+    return int(payload["sub"])
+
 # Se verifica cuando el correo no existe, para que el login tarde lo mismo.
 DUMMY_HASH = hash_password("lo2191wjdal210adal211ada")
+
