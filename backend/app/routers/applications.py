@@ -5,8 +5,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Application
+from ..dependencies import get_current_user
 
-router = APIRouter(prefix="/applications", tags=["Applications"])
+router = APIRouter(prefix="/applications", tags=["Applications"], dependencies=[Depends(get_current_user)])
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=ApplicationOut)
