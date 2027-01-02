@@ -1,15 +1,16 @@
 from fastapi import APIRouter, HTTPException, status, Depends
-from ..schemas import ApplicationCreate, ApplicationOut, ApplicationUpdate
+from ..schemas import ApplicationCreate, ApplicationOut, ApplicationUpdate, Role
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Application
+from ..dependencies import get_current_user, require_role
 
-router = APIRouter(prefix="/applications", tags=["Applications"])
+router = APIRouter(prefix="/applications", tags=["Applications"], dependencies=[Depends(get_current_user)])
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, response_model=ApplicationOut)
+@router.post("", status_code=status.HTTP_201_CREATED, response_model=ApplicationOut, dependencies=[Depends(require_role(Role.ADMIN,Role.ARCHITECT))],)
 def create_application(application: ApplicationCreate, db: Session = Depends(get_db)):
     new_application = Application(**application.model_dump())
     db.add(new_application)
@@ -33,7 +34,7 @@ def list_applications(db: Session = Depends(get_db)):
     return db.scalars(select(Application).order_by(Application.id)).all()
 
 
-@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_role(Role.ADMIN))],)
 def delete_application(id: int, db: Session = Depends(get_db)):
     application = db.get(Application, id)
     if application is None:
@@ -41,7 +42,7 @@ def delete_application(id: int, db: Session = Depends(get_db)):
     db.delete(application)
     db.commit()
 
-@router.patch("/{id}", response_model=ApplicationOut)
+@router.patch("/{id}", response_model=ApplicationOut, dependencies=[Depends(require_role(Role.ADMIN, Role.ARCHITECT))],)
 def update_application(id: int, changes: ApplicationUpdate, db: Session = Depends(get_db)):
     application = db.get(Application, id)
     if application is None:

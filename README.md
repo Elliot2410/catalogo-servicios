@@ -10,13 +10,15 @@ Busca responder preguntas como:
 ## Estado
 
 En construcción. Ya se pueden crear, consultar, editar y borrar aplicaciones, con los datos
-guardados en PostgreSQL. Todavía no hay autenticación, así que la API solo debe usarse en local.
+guardados en PostgreSQL. Hay registro, login con JWT y permisos por rol. Todavía no está lista
+para producción, así que la API solo debe usarse en local.
 
 ## Cómo levantarlo
 
 Necesitas Docker con Compose y Python 3.11 o superior.
 
-1. Copia las variables de entorno y cambia la contraseña en `.env`:
+1. Copia las variables de entorno y cambia `POSTGRES_PASSWORD` y `SECRET_KEY` en `.env`. Puedes
+   generar cada valor con `openssl rand -hex 32`:
 
    ```bash
    cp .env.example .env
@@ -43,14 +45,31 @@ La documentación interactiva queda en http://127.0.0.1:8000/docs.
 
 ## API
 
-| Método | Ruta | Qué hace |
-|---|---|---|
-| `GET` | `/health` | Indica si la API responde |
-| `POST` | `/applications` | Crea una aplicación |
-| `GET` | `/applications` | Lista las aplicaciones |
-| `GET` | `/applications/{id}` | Consulta una aplicación |
-| `PATCH` | `/applications/{id}` | Cambia solo los campos enviados |
-| `DELETE` | `/applications/{id}` | Borra una aplicación |
+| Método | Ruta | Qué hace | Quién puede |
+|---|---|---|---|
+| `GET` | `/health` | Indica si la API responde | Cualquiera |
+| `POST` | `/users` | Registra un usuario con rol `viewer` | Cualquiera |
+| `POST` | `/login` | Devuelve un token que dura 30 minutos | Cualquiera |
+| `GET` | `/users/me` | Muestra el usuario de la sesión | Con sesión |
+| `PATCH` | `/users/{id}/role` | Cambia el rol de otro usuario | `admin` |
+| `GET` | `/applications` | Lista las aplicaciones | Con sesión |
+| `GET` | `/applications/{id}` | Consulta una aplicación | Con sesión |
+| `POST` | `/applications` | Crea una aplicación | `architect`, `admin` |
+| `PATCH` | `/applications/{id}` | Cambia solo los campos enviados | `architect`, `admin` |
+| `DELETE` | `/applications/{id}` | Borra una aplicación | `admin` |
+
+### Primer administrador
+
+El registro siempre crea usuarios `viewer`. Para tener el primer `admin`, registra un usuario,
+abre la consola de PostgreSQL y cambia su rol:
+
+```bash
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'correo@example.com';
+```
 
 ## Stack
 
