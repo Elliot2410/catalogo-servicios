@@ -1,5 +1,11 @@
 # Lo que voy aprendiendo
 
+## 2027-01-01: Módulo 3, usuarios, login y roles
+
+- **Aprendí:** nuevas maneras de ordenar la seguridad y la autenticación, distintas a las que vi en el curso.
+- **Me costó:** justamente eso. Como aquí la seguridad está organizada de otra forma, me desorientaba sobre cómo conectar las piezas.
+- **Me falta:** tener más paciencia al hacer pruebas y cambios, porque muchas veces se trata de adaptar cosas que ya tengo.
+
 ## 2026-12-30: Módulo 2, PostgreSQL y migraciones
 
 - **Aprendí:** Alembic es como un control de versiones para la base de datos, pero un `downgrade` puede borrar los datos. También que un contenedor se puede borrar sin perderlos si están en un volumen.
